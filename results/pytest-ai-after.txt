@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/namuundari.b/study4/chanriin_batalgaa_lab14/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/namuundari.b/study4/chanriin_batalgaa_lab14
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[one-at-and-domain-dot] PASSED [  6%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-domain-dots] PASSED [ 12%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[missing-at] PASSED [ 18%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-at-signs] PASSED [ 25%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[no-dot-after-at] PASSED [ 31%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[dot-only-before-at] PASSED [ 37%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-local-part] PASSED [ 43%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-test-domain] PASSED [ 50%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-domain-uppercase] PASSED [ 56%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-domain-label-before-dot] PASSED [ 62%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[seven-characters-is-weak] PASSED [ 68%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[empty-is-shorter-than-eight] PASSED [ 75%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-letters-only-is-medium] PASSED [ 81%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-digits-only-is-medium] PASSED [ 87%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-with-letter-and-digit-is-strong] PASSED [ 93%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[long-with-letter-and-digit-is-strong] PASSED [100%]
+
+============================== 16 passed in 0.03s ==============================

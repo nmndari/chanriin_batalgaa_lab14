@@ -1,0 +1,213 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/namuundari.b/study4/chanriin_batalgaa_lab14/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/namuundari.b/study4/chanriin_batalgaa_lab14
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[one-at-and-domain-dot] PASSED [  6%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-domain-dots] PASSED [ 12%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[missing-at] PASSED [ 18%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-at-signs] FAILED [ 25%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[no-dot-after-at] FAILED [ 31%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[dot-only-before-at] FAILED [ 37%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-local-part] FAILED [ 43%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-test-domain] PASSED [ 50%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-domain-uppercase] FAILED [ 56%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-domain-label-before-dot] FAILED [ 62%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[seven-characters-is-weak] PASSED [ 68%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[empty-is-shorter-than-eight] PASSED [ 75%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-letters-only-is-medium] PASSED [ 81%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-digits-only-is-medium] PASSED [ 87%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-with-letter-and-digit-is-strong] PASSED [ 93%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[long-with-letter-and-digit-is-strong] PASSED [100%]
+
+=================================== FAILURES ===================================
+_________ test_is_valid_email_matches_specification[multiple-at-signs] _________
+
+email = 'a@@b.co', expected = False
+
+    @pytest.mark.parametrize(
+        ("email", "expected"),
+        [
+            pytest.param("a@b.co", True, id="one-at-and-domain-dot"),
+            pytest.param("first.last@sub.example.org", True, id="multiple-domain-dots"),
+            pytest.param("ab.example.com", False, id="missing-at"),
+            pytest.param("a@@b.co", False, id="multiple-at-signs"),
+            pytest.param("a@bco", False, id="no-dot-after-at"),
+            pytest.param("a.b@co", False, id="dot-only-before-at"),
+            pytest.param("@b.co", False, id="empty-local-part"),
+            pytest.param("a@test.com", False, id="blocked-test-domain"),
+            # Chosen interpretation: domain names are case-insensitive, so the
+            # reserved test.com domain remains blocked when written in uppercase.
+            pytest.param("A@TEST.COM", False, id="blocked-domain-uppercase"),
+            # Chosen interpretation: a dotted domain needs a non-empty label
+            # before the dot; the spec's example is b.co, not .com.
+            pytest.param("a@.com", False, id="empty-domain-label-before-dot"),
+        ],
+    )
+    def test_is_valid_email_matches_specification(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x1034c4250>('a@@b.co')
+E        +    where <function is_valid_email at 0x1034c4250> = validators.is_valid_email
+
+tests_ai/test_validators.py:28: AssertionError
+__________ test_is_valid_email_matches_specification[no-dot-after-at] __________
+
+email = 'a@bco', expected = False
+
+    @pytest.mark.parametrize(
+        ("email", "expected"),
+        [
+            pytest.param("a@b.co", True, id="one-at-and-domain-dot"),
+            pytest.param("first.last@sub.example.org", True, id="multiple-domain-dots"),
+            pytest.param("ab.example.com", False, id="missing-at"),
+            pytest.param("a@@b.co", False, id="multiple-at-signs"),
+            pytest.param("a@bco", False, id="no-dot-after-at"),
+            pytest.param("a.b@co", False, id="dot-only-before-at"),
+            pytest.param("@b.co", False, id="empty-local-part"),
+            pytest.param("a@test.com", False, id="blocked-test-domain"),
+            # Chosen interpretation: domain names are case-insensitive, so the
+            # reserved test.com domain remains blocked when written in uppercase.
+            pytest.param("A@TEST.COM", False, id="blocked-domain-uppercase"),
+            # Chosen interpretation: a dotted domain needs a non-empty label
+            # before the dot; the spec's example is b.co, not .com.
+            pytest.param("a@.com", False, id="empty-domain-label-before-dot"),
+        ],
+    )
+    def test_is_valid_email_matches_specification(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x1034c4250>('a@bco')
+E        +    where <function is_valid_email at 0x1034c4250> = validators.is_valid_email
+
+tests_ai/test_validators.py:28: AssertionError
+________ test_is_valid_email_matches_specification[dot-only-before-at] _________
+
+email = 'a.b@co', expected = False
+
+    @pytest.mark.parametrize(
+        ("email", "expected"),
+        [
+            pytest.param("a@b.co", True, id="one-at-and-domain-dot"),
+            pytest.param("first.last@sub.example.org", True, id="multiple-domain-dots"),
+            pytest.param("ab.example.com", False, id="missing-at"),
+            pytest.param("a@@b.co", False, id="multiple-at-signs"),
+            pytest.param("a@bco", False, id="no-dot-after-at"),
+            pytest.param("a.b@co", False, id="dot-only-before-at"),
+            pytest.param("@b.co", False, id="empty-local-part"),
+            pytest.param("a@test.com", False, id="blocked-test-domain"),
+            # Chosen interpretation: domain names are case-insensitive, so the
+            # reserved test.com domain remains blocked when written in uppercase.
+            pytest.param("A@TEST.COM", False, id="blocked-domain-uppercase"),
+            # Chosen interpretation: a dotted domain needs a non-empty label
+            # before the dot; the spec's example is b.co, not .com.
+            pytest.param("a@.com", False, id="empty-domain-label-before-dot"),
+        ],
+    )
+    def test_is_valid_email_matches_specification(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x1034c4250>('a.b@co')
+E        +    where <function is_valid_email at 0x1034c4250> = validators.is_valid_email
+
+tests_ai/test_validators.py:28: AssertionError
+_________ test_is_valid_email_matches_specification[empty-local-part] __________
+
+email = '@b.co', expected = False
+
+    @pytest.mark.parametrize(
+        ("email", "expected"),
+        [
+            pytest.param("a@b.co", True, id="one-at-and-domain-dot"),
+            pytest.param("first.last@sub.example.org", True, id="multiple-domain-dots"),
+            pytest.param("ab.example.com", False, id="missing-at"),
+            pytest.param("a@@b.co", False, id="multiple-at-signs"),
+            pytest.param("a@bco", False, id="no-dot-after-at"),
+            pytest.param("a.b@co", False, id="dot-only-before-at"),
+            pytest.param("@b.co", False, id="empty-local-part"),
+            pytest.param("a@test.com", False, id="blocked-test-domain"),
+            # Chosen interpretation: domain names are case-insensitive, so the
+            # reserved test.com domain remains blocked when written in uppercase.
+            pytest.param("A@TEST.COM", False, id="blocked-domain-uppercase"),
+            # Chosen interpretation: a dotted domain needs a non-empty label
+            # before the dot; the spec's example is b.co, not .com.
+            pytest.param("a@.com", False, id="empty-domain-label-before-dot"),
+        ],
+    )
+    def test_is_valid_email_matches_specification(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x1034c4250>('@b.co')
+E        +    where <function is_valid_email at 0x1034c4250> = validators.is_valid_email
+
+tests_ai/test_validators.py:28: AssertionError
+_____ test_is_valid_email_matches_specification[blocked-domain-uppercase] ______
+
+email = 'A@TEST.COM', expected = False
+
+    @pytest.mark.parametrize(
+        ("email", "expected"),
+        [
+            pytest.param("a@b.co", True, id="one-at-and-domain-dot"),
+            pytest.param("first.last@sub.example.org", True, id="multiple-domain-dots"),
+            pytest.param("ab.example.com", False, id="missing-at"),
+            pytest.param("a@@b.co", False, id="multiple-at-signs"),
+            pytest.param("a@bco", False, id="no-dot-after-at"),
+            pytest.param("a.b@co", False, id="dot-only-before-at"),
+            pytest.param("@b.co", False, id="empty-local-part"),
+            pytest.param("a@test.com", False, id="blocked-test-domain"),
+            # Chosen interpretation: domain names are case-insensitive, so the
+            # reserved test.com domain remains blocked when written in uppercase.
+            pytest.param("A@TEST.COM", False, id="blocked-domain-uppercase"),
+            # Chosen interpretation: a dotted domain needs a non-empty label
+            # before the dot; the spec's example is b.co, not .com.
+            pytest.param("a@.com", False, id="empty-domain-label-before-dot"),
+        ],
+    )
+    def test_is_valid_email_matches_specification(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x1034c4250>('A@TEST.COM')
+E        +    where <function is_valid_email at 0x1034c4250> = validators.is_valid_email
+
+tests_ai/test_validators.py:28: AssertionError
+___ test_is_valid_email_matches_specification[empty-domain-label-before-dot] ___
+
+email = 'a@.com', expected = False
+
+    @pytest.mark.parametrize(
+        ("email", "expected"),
+        [
+            pytest.param("a@b.co", True, id="one-at-and-domain-dot"),
+            pytest.param("first.last@sub.example.org", True, id="multiple-domain-dots"),
+            pytest.param("ab.example.com", False, id="missing-at"),
+            pytest.param("a@@b.co", False, id="multiple-at-signs"),
+            pytest.param("a@bco", False, id="no-dot-after-at"),
+            pytest.param("a.b@co", False, id="dot-only-before-at"),
+            pytest.param("@b.co", False, id="empty-local-part"),
+            pytest.param("a@test.com", False, id="blocked-test-domain"),
+            # Chosen interpretation: domain names are case-insensitive, so the
+            # reserved test.com domain remains blocked when written in uppercase.
+            pytest.param("A@TEST.COM", False, id="blocked-domain-uppercase"),
+            # Chosen interpretation: a dotted domain needs a non-empty label
+            # before the dot; the spec's example is b.co, not .com.
+            pytest.param("a@.com", False, id="empty-domain-label-before-dot"),
+        ],
+    )
+    def test_is_valid_email_matches_specification(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x1034c4250>('a@.com')
+E        +    where <function is_valid_email at 0x1034c4250> = validators.is_valid_email
+
+tests_ai/test_validators.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-at-signs]
+FAILED tests_ai/test_validators.py::test_is_valid_email_matches_specification[no-dot-after-at]
+FAILED tests_ai/test_validators.py::test_is_valid_email_matches_specification[dot-only-before-at]
+FAILED tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-local-part]
+FAILED tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-domain-uppercase]
+FAILED tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-domain-label-before-dot]
+========================= 6 failed, 10 passed in 0.06s =========================
