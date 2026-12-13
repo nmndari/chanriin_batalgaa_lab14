@@ -1,0 +1,9 @@
+npm warn Unknown user config "email". This will stop working in the next major version of npm.
+
+Running 1 test using 1 worker
+
+(node:42703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests_pw/login.spec.ts:12:5 › id локатор — demo-v1.html (1.1s)
+
+  1 passed (1.6s)
