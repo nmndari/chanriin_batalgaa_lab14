@@ -15,10 +15,69 @@
 import csv
 import re
 import sys
-from collections import Counter
+import unicodedata
+from collections import defaultdict
 from datetime import date
 
 AS_OF = date(2026, 9, 1)
+UPDATED_CUTOFF = date(2024, 9, 1)
+REQUIRED_FIELDS = (
+    "staff_id", "lastname", "firstname", "unit_id", "unit_name",
+    "job_title", "education", "email", "hire_date", "updated_at",
+)
+OPTIONAL_FIELDS = ("ext_phone", "room")
+JOB_TITLES = frozenset({
+    "Профессор", "Дэд профессор", "Ахлах багш", "Багш", "Туслах багш",
+    "Мэргэжилтэн", "Ахлах мэргэжилтэн", "Нягтлан бодогч", "Номын санч",
+    "Инженер", "Менежер",
+})
+EDUCATION_LEVELS = frozenset({"Бакалавр", "Магистр", "Доктор"})
+STAFF_ID_RE = re.compile(r"S[0-9]{5}\Z")
+EMAIL_RE = re.compile(r"[^\s@,;]+@[^\s@.,;]+(?:\.[^\s@.,;]+)+\Z")
+PHONE_RE = re.compile(r"[0-9]{4}\Z")
+ROOM_RE = re.compile(r"[0-9]{3}\Z")
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+
+
+def _raw_text(value):
+    return "" if value is None else str(value)
+
+
+def _text(value):
+    return _raw_text(value).strip()
+
+
+def _is_placeholder(value):
+    """Толинд нэрлэсэн дутуу утгууд; 'байхгvй'-ийн v нь латин үсэг байж болно."""
+    normalized = _text(value).casefold().replace("v", "ү")
+    return normalized in {"", "-", "0", "мэдээлэл байхгүй"}
+
+
+def _is_cyrillic_letter(char):
+    return char.isalpha() and "CYRILLIC" in unicodedata.name(char, "")
+
+
+def _parse_iso_date(value):
+    value = _raw_text(value)
+    if not DATE_RE.fullmatch(value):
+        return None
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed if parsed.isoformat() == value else None
+
+
+def _is_valid_room(value):
+    value = _raw_text(value)
+    if ROOM_RE.fullmatch(value):
+        return True
+    return (
+        len(value) == 4
+        and ROOM_RE.fullmatch(value[:3]) is not None
+        and _is_cyrillic_letter(value[3])
+        and value[3].islower()
+    )
 
 
 def load(path):
@@ -29,46 +88,139 @@ def load(path):
 
 # ------------------------------------------------------------------ Uniqueness
 def check_uniqueness(rows):
-    """Жишээ болгож U1-ийг бичиж өгсөн. U2-ийг (staff_id зөрчил) ТА нэм."""
+    """U1: яг ижил мөр; U2: нэг staff_id өөр нэртэй хүнд олгогдсон."""
     found = []
-    seen = set()
+    seen_rows = set()
+    people_by_id = defaultdict(set)
     for n, r in rows:
         key = tuple(r.values())
-        if key in seen:
+        if key in seen_rows:
             found.append((n, "U1 яг ижил мөр"))
-        seen.add(key)
-    # TODO U2: нэг staff_id өөр овог/нэртэй хүнд олгогдсон бол доод мөр нь зөрчил
+        seen_rows.add(key)
+
+        staff_id = _text(r.get("staff_id"))
+        if _is_placeholder(staff_id):
+            continue
+        lastname = _text(r.get("lastname"))
+        firstname = _text(r.get("firstname"))
+        if _is_placeholder(lastname) or _is_placeholder(firstname):
+            continue
+        person = (lastname, firstname)
+        previous_people = people_by_id[staff_id]
+        if any(previous != person for previous in previous_people):
+            found.append((n, f"U2 staff_id={staff_id} өөр овог/нэртэй хүнд давхар олгогдсон"))
+        previous_people.add(person)
     return found
 
 
 # ------------------------------------------------------------------ Completeness
 def check_completeness(rows):
-    # TODO: заавал талбар хоосон; орлуулагч утгууд ('0', '-', 'мэдээлэл байхгүй' ...)
-    return []
+    """C1: заавал утга хоосон/placeholder, мөн optional талбарт placeholder."""
+    found = []
+    for n, r in rows:
+        missing = []
+        for field in REQUIRED_FIELDS:
+            if _is_placeholder(r.get(field)):
+                missing.append(field)
+        # Optional талбар хоосон байж болно; харин тольд нэрлэсэн placeholder нь
+        # утгагүй гэж тохирсон тул completeness-ийн зөрчил хэвээр.
+        for field in OPTIONAL_FIELDS:
+            value = _raw_text(r.get(field))
+            if value and _is_placeholder(value):
+                missing.append(field)
+        if missing:
+            found.append((n, f"C1 утгагүй/дутуу: {', '.join(missing)}"))
+    return found
 
 
 # ------------------------------------------------------------------ Validity
 def check_validity(rows):
-    # TODO: email формат, нэг нүдэнд олон email, огноо, утас/өрөөний формат
-    return []
+    """V1-V6: ID, email, утас, өрөө, hire_date, updated_at."""
+    found = []
+    for n, r in rows:
+        staff_id = _raw_text(r.get("staff_id"))
+        if staff_id and not _is_placeholder(staff_id) and not STAFF_ID_RE.fullmatch(staff_id):
+            found.append((n, "V1 staff_id формат буруу (S + 5 орон)"))
+
+        email = _raw_text(r.get("email"))
+        if email and not _is_placeholder(email) and not EMAIL_RE.fullmatch(email):
+            found.append((n, "V2 email формат буруу (нэг локал@домэйн.tld хаяг шаардлагатай)"))
+
+        phone = _raw_text(r.get("ext_phone"))
+        if phone and not _is_placeholder(phone) and not PHONE_RE.fullmatch(phone):
+            found.append((n, "V3 ext_phone формат буруу (яг 4 орон)"))
+
+        room = _raw_text(r.get("room"))
+        if room and not _is_placeholder(room) and not _is_valid_room(room):
+            found.append((n, "V4 room формат буруу (3 орон + optional кирилл жижиг үсэг)"))
+
+        hire_date = _raw_text(r.get("hire_date"))
+        if hire_date and not _is_placeholder(hire_date):
+            parsed_hire_date = _parse_iso_date(hire_date)
+            if parsed_hire_date is None:
+                found.append((n, "V5 hire_date формат/огноо буруу (YYYY-MM-DD)"))
+            elif parsed_hire_date > AS_OF:
+                found.append((n, f"V5 hire_date={hire_date} as-of {AS_OF.isoformat()} огнооноос хойш"))
+
+        updated_at = _raw_text(r.get("updated_at"))
+        if updated_at and not _is_placeholder(updated_at) and _parse_iso_date(updated_at) is None:
+            found.append((n, "V6 updated_at формат/огноо буруу (YYYY-MM-DD)"))
+    return found
 
 
 # ------------------------------------------------------------------ Consistency
 def check_consistency(rows):
-    # TODO: нэрэнд латин үсэг, илүү зай, хяналттай жагсаалтаас гадуур утга
-    return []
+    """S1-S3: нэрний бичиг, илүү зай, хяналттай утгуудын яг бичлэг."""
+    found = []
+    for n, r in rows:
+        for field in ("lastname", "firstname"):
+            value = _raw_text(r.get(field))
+            if not value or _is_placeholder(value):
+                continue
+            if any(char != "-" and not char.isspace() and not _is_cyrillic_letter(char) for char in value):
+                found.append((n, f"S1 {field} кирилл бус/зөвшөөрөөгүй тэмдэгттэй"))
+            if any(char.isspace() for char in value):
+                found.append((n, f"S2 {field} илүү зайтай"))
+
+        job_title = _raw_text(r.get("job_title"))
+        if job_title and not _is_placeholder(job_title) and job_title not in JOB_TITLES:
+            found.append((n, f"S3 job_title хяналттай жагсаалтад байхгүй: {job_title}"))
+
+        education = _raw_text(r.get("education"))
+        if education and not _is_placeholder(education) and education not in EDUCATION_LEVELS:
+            found.append((n, f"S3 education яг зөвшөөрсөн бичлэг биш: {education}"))
+    return found
 
 
 # ------------------------------------------------------------------ Accuracy
 def check_accuracy(rows, units):
-    # TODO: units.csv лавлахтай тулгах. units = {"U01": "Компьютерийн ухааны тэнхим", ...}
-    return []
+    """A1-A2: unit_id ба тухайн нэгжийн нэрийг лавлахтай тулгана."""
+    found = []
+    for n, r in rows:
+        unit_id = _raw_text(r.get("unit_id"))
+        unit_name = _raw_text(r.get("unit_name"))
+        if not unit_id or _is_placeholder(unit_id):
+            continue
+        if unit_id not in units:
+            found.append((n, f"A1 unit_id={unit_id} units.csv-д байхгүй"))
+        elif unit_name and not _is_placeholder(unit_name) and unit_name != units[unit_id]:
+            found.append((n, f"A2 unit_name={unit_name!r} unit_id={unit_id}-ийн лавлах нэртэй таарахгүй"))
+    return found
 
 
 # ------------------------------------------------------------------ Timeliness
 def check_timeliness(rows):
-    # TODO: updated_at хуучирсан эсэх
-    return []
+    """T1: хүчинтэй updated_at нь 2024-09-01-ээс өмнө бол хуучирсан."""
+    found = []
+    for n, r in rows:
+        updated_at = _raw_text(r.get("updated_at"))
+        if not updated_at or _is_placeholder(updated_at):
+            continue
+        parsed = _parse_iso_date(updated_at)
+        # Форматын алдааг Validity (V6) дангаараа мэдээлнэ.
+        if parsed is not None and parsed < UPDATED_CUTOFF:
+            found.append((n, f"T1 updated_at={updated_at} хуучирсан (< {UPDATED_CUTOFF.isoformat()})"))
+    return found
 
 
 # ------------------------------------------------------------------ De-identification

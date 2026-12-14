@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/namuundari.b/study4/chanriin_batalgaa_lab14/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/namuundari.b/study4/chanriin_batalgaa_lab14
+configfile: pyproject.toml
+testpaths: tests_ai, test_check_staff.py
+collecting ... collected 42 items
+
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[one-at-and-domain-dot] PASSED [  2%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-domain-dots] PASSED [  4%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[missing-at] PASSED [  7%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[multiple-at-signs] PASSED [  9%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[no-dot-after-at] PASSED [ 11%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[dot-only-before-at] PASSED [ 14%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-local-part] PASSED [ 16%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-test-domain] PASSED [ 19%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[blocked-domain-uppercase] PASSED [ 21%]
+tests_ai/test_validators.py::test_is_valid_email_matches_specification[empty-domain-label-before-dot] PASSED [ 23%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[seven-characters-is-weak] PASSED [ 26%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[empty-is-shorter-than-eight] PASSED [ 28%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-letters-only-is-medium] PASSED [ 30%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-digits-only-is-medium] PASSED [ 33%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[eight-with-letter-and-digit-is-strong] PASSED [ 35%]
+tests_ai/test_validators.py::test_password_strength_matches_specification[long-with-letter-and-digit-is-strong] PASSED [ 38%]
+test_check_staff.py::test_u1_exact_duplicate_is_found PASSED             [ 40%]
+test_check_staff.py::test_u1_clean_rows_have_no_duplicates PASSED        [ 42%]
+test_check_staff.py::test_u2_same_id_for_different_person_is_found PASSED [ 45%]
+test_check_staff.py::test_u2_same_id_for_same_person_is_not_flagged PASSED [ 47%]
+test_check_staff.py::test_u2_missing_name_is_not_assumed_to_be_a_different_person PASSED [ 50%]
+test_check_staff.py::test_c1_required_empty_and_placeholder_values_are_found PASSED [ 52%]
+test_check_staff.py::test_c1_blank_optional_fields_are_allowed PASSED    [ 54%]
+test_check_staff.py::test_c1_optional_placeholder_is_found_and_skipped_by_validity PASSED [ 57%]
+test_check_staff.py::test_validity_finds_bad_values[staff-id-format] PASSED [ 59%]
+test_check_staff.py::test_validity_finds_bad_values[multiple-emails] PASSED [ 61%]
+test_check_staff.py::test_validity_finds_bad_values[phone-format] PASSED [ 64%]
+test_check_staff.py::test_validity_finds_bad_values[room-format] PASSED  [ 66%]
+test_check_staff.py::test_validity_finds_bad_values[hire-date-format] PASSED [ 69%]
+test_check_staff.py::test_validity_finds_bad_values[future-hire-date] PASSED [ 71%]
+test_check_staff.py::test_validity_finds_bad_values[updated-at-calendar-date] PASSED [ 73%]
+test_check_staff.py::test_validity_accepts_well_formed_boundary_values PASSED [ 76%]
+test_check_staff.py::test_s1_latin_lookalike_in_cyrillic_name_is_found PASSED [ 78%]
+test_check_staff.py::test_s2_extra_name_space_is_found PASSED            [ 80%]
+test_check_staff.py::test_s3_noncanonical_controlled_value_is_found PASSED [ 83%]
+test_check_staff.py::test_consistency_accepts_cyrillic_hyphenated_names_and_allowed_values PASSED [ 85%]
+test_check_staff.py::test_a1_unknown_unit_id_is_found PASSED             [ 88%]
+test_check_staff.py::test_a2_unit_name_mismatch_is_found PASSED          [ 90%]
+test_check_staff.py::test_accuracy_accepts_exact_reference_match PASSED  [ 92%]
+test_check_staff.py::test_t1_date_older_than_cutoff_is_stale PASSED      [ 95%]
+test_check_staff.py::test_t1_cutoff_date_is_not_stale PASSED             [ 97%]
+test_check_staff.py::test_t1_leaves_invalid_date_to_validity PASSED      [100%]
+
+============================== 42 passed in 0.17s ==============================
