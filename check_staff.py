@@ -226,8 +226,13 @@ def check_timeliness(rows):
 # ------------------------------------------------------------------ De-identification
 def k_anonymity(rows, qi=("unit_id", "job_title", "education")):
     """Хагас таниулагч (qi) хослол нь ГАНЦХАН мөрт таарч буй (k=1) мөрийн дугаарууд."""
-    # TODO (Ажил 5в)
-    return []
+    counts = defaultdict(int)
+    keys_by_row = []
+    for n, r in rows:
+        key = tuple(r.get(field) for field in qi)
+        counts[key] += 1
+        keys_by_row.append((n, key))
+    return [n for n, key in keys_by_row if counts[key] == 1]
 
 
 # ======================================================== өөрчлөх шаардлагагүй

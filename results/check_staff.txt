@@ -94,4 +94,4 @@ Consistency                19    93.6%
 Accuracy                    5    98.3%
 Timeliness                  8    97.3%
 
-k-anonymity (unit_id, job_title, education): ганц таарах (k=1) мөр — 0
+k-anonymity (unit_id, job_title, education): ганц таарах (k=1) мөр — 61
