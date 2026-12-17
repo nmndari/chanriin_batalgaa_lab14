@@ -1,83 +1,82 @@
-#!/usr/bin/env python3
-"""Check the required quality rules for the synthetic users CSV."""
 
 import csv
 import re
 import sys
-from collections import defaultdict
-
 
 EXPECTED_ROWS = 20
-FIELDS = ("name", "email", "age", "country", "role")
-EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
+def check_data(file_name):
+    errors = []
 
-def check_data(csv_path):
-    issues = []
-    try:
-        with open(csv_path, encoding="utf-8", newline="") as csv_file:
-            reader = csv.DictReader(csv_file)
-            if tuple(reader.fieldnames or ()) != FIELDS:
-                print(f"Толгой мөр буруу: {reader.fieldnames!r} (хүлээгдсэн: {','.join(FIELDS)})")
-                return 1
-            rows = list(reader)
-    except (OSError, UnicodeError, csv.Error) as error:
-        print(f"CSV уншиж чадсангүй: {error}")
-        return 1
+    with open(file_name, "r", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
 
+        if reader.fieldnames != ["name", "email", "age", "country", "role"]:
+            print("CSV баганын нэр буруу байна.")
+            return
+
+        rows = list(reader)
+
+    # Мөрийн тоо шалгах
     if len(rows) != EXPECTED_ROWS:
-        issues.append(f"Мөрийн тоо: {len(rows)} — {EXPECTED_ROWS} байх ёстой")
+        errors.append(f"Мөрийн тоо: {len(rows)} — 20 байх ёстой")
 
-    email_rows = defaultdict(list)
+    emails = {}
 
-    # DictReader-ийн эхний өгөгдөл 2-р мөрөөс эхэлнэ (толгой мөр = 1).
-    for line_number, row in enumerate(rows, start=2):
-        for field in FIELDS:
-            value = row.get(field)
-            if value is None or not value.strip():
-                issues.append(f"Мөр {line_number}: {field} хоосон")
+    for i, row in enumerate(rows, start=2):
 
+        # Хоосон утга шалгах
+        for field in ["name", "email", "age", "country", "role"]:
+            value = (row.get(field) or "").strip()
+
+            if not value:
+                errors.append(f"Мөр {i}: {field} хоосон")
+
+        # Email шалгах
         email = (row.get("email") or "").strip()
-        if email:
-            if not EMAIL_RE.fullmatch(email):
-                issues.append(f"Мөр {line_number}: email={email!r} — формат буруу")
-            email_rows[email.casefold()].append((line_number, email))
 
+        if email:
+            if not re.match(r"^[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}$", email):
+                errors.append(f"Мөр {i}: email='{email}' — формат буруу")
+
+            email_key = email.lower()
+
+            if email_key not in emails:
+                emails[email_key] = []
+
+            emails[email_key].append(i)
+
+        # Нас шалгах
         age_text = (row.get("age") or "").strip()
+
         if age_text:
             try:
                 age = int(age_text)
+
+                if age <= 0 or age >= 120:
+                    errors.append(f"Мөр {i}: age={age} — мужаас гадуур")
+
             except ValueError:
-                issues.append(f"Мөр {line_number}: age={age_text!r} — бүхэл тоо биш")
-            else:
-                if not 0 < age < 120:
-                    issues.append(f"Мөр {line_number}: age={age} — мужаас гадуур (0 < age < 120)")
+                errors.append(f"Мөр {i}: age='{age_text}' — бүхэл тоо биш")
 
-    for entries in email_rows.values():
-        if len(entries) > 1:
-            line_numbers = ", ".join(str(line) for line, _ in entries)
-            email = entries[0][1]
-            issues.append(f"Мөр {line_numbers}: {email} — и-мэйл давхардсан")
+    # Давхардсан email шалгах
+    for email, line_numbers in emails.items():
+        if len(line_numbers) > 1:
+            lines = ", ".join(str(line) for line in line_numbers)
+            errors.append(f"Мөр {lines}: {email} давхардсан")
 
-    if issues:
-        print(f"Шалгасан файл: {csv_path}")
-        for issue in issues:
-            print(issue)
-        print(f"Нийт асуудал: {len(issues)}")
-        return 1
+    # Шалгалтын үр дүн
+    if errors:
+        for error in errors:
+            print(error)
 
-    print(f"Шалгасан файл: {csv_path}")
-    print(f"Өгөгдлийн мөр: {len(rows)}")
-    print("Асуудал илрээгүй.")
-    return 0
-
-
-def main(argv):
-    if len(argv) != 2:
-        print("Хэрэглээ: python3 check_data.py <csv-файл>")
-        return 2
-    return check_data(argv[1])
+        print("Нийт асуудал:", len(errors))
+    else:
+        print("Өгөгдөл шалгахад асуудал илэрсэнгүй.")
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    if len(sys.argv) != 2:
+        print("Хэрэглээ: python3 check_data.py users.csv")
+    else:
+        check_data(sys.argv[1])

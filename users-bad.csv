@@ -1,20 +1,20 @@
 name,email,age,country,role
 Naran,naran01@example.com,28,Mongolia,Analyst
-Munkh,munkh02@example.org,34,Japan,Designer
-Nomin,not-an-email,21,South Korea,Engineer
-Saran,saran04@example.net,0,Germany,QA Analyst
-Temuulen,saran04@example.net,122,Mongolia,Researcher
-Enkhjin,enkhjin06@example.org,twenty,Canada,Educator
+Munkh,munkh02example.org,34,Japan,Designer
+Nomin,nomin03@.com,31,South Korea,Engineer
+Saran,saran04@example.net,150,Germany,QA Analyst
+Temuulen,temuulen05@example.com,35,Mongolia,Researcher
+Enkhjin,enkhjin06@example.org,25,Canada,Educator
 Anu,anu07@example.net,36,France,Product Manager
 Bilguun,bilguun08@example.com,29,Mongolia,
-Oyun,,51,Singapore,Designer
+Oyun,oyun09@example.org,51,Singapore,Designer
+Tsolmon,tsolmon10@example.net,33,Spain,Support Specialist
 Bayaraa,bayaraa11@example.com,47,Netherlands,Engineer
 Zaya,zaya12@example.org,23,Mongolia,Researcher
 Khulan,khulan13@example.net,30,Italy,QA Analyst
 Orgil,orgil14@example.com,25,USA,Analyst
-Tungalag,tungalag15@example.org,39,UK,Software Engineer
+Tungalag,zaya12@example.org,39,UK,Software Engineer
 Munkhtur,munkhtur16@example.net,44,Mongolia,Support
 Erdene,erdene17@example.com,27,Austria,Product Designer
 Saruul,saruul18@example.org,58,New Zealand,HR Specialist
-Delger,delger19@example.net,32,Sweden,Researcher
 Uugan,uugan20@example.com,41,Malaysia,Developer

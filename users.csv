@@ -1,21 +1,21 @@
 name,email,age,country,role
-Naran,naran01@example.com,28,Mongolia,Analyst
-Munkh,munkh02@example.org,34,Japan,Designer
-Nomin,nomin03@example.net,31,South Korea,Engineer
-Saran,saran04@example.net,42,Germany,QA Analyst
-Temuulen,temuulen05@example.com,35,Mongolia,Researcher
-Enkhjin,enkhjin06@example.org,25,Canada,Educator
-Anu,anu07@example.net,36,France,Product Manager
-Bilguun,bilguun08@example.com,29,Mongolia,Data Analyst
-Oyun,oyun09@example.org,51,Singapore,Designer
-Tsolmon,tsolmon10@example.net,33,Spain,Support Specialist
-Bayaraa,bayaraa11@example.com,47,Netherlands,Engineer
-Zaya,zaya12@example.org,23,Mongolia,Researcher
-Khulan,khulan13@example.net,30,Italy,QA Analyst
-Orgil,orgil14@example.com,25,USA,Analyst
-Tungalag,tungalag15@example.org,39,UK,Software Engineer
-Munkhtur,munkhtur16@example.net,44,Mongolia,Support
-Erdene,erdene17@example.com,27,Austria,Product Designer
-Saruul,saruul18@example.org,58,New Zealand,HR Specialist
-Delger,delger19@example.net,32,Sweden,Researcher
-Uugan,uugan20@example.com,41,Malaysia,Developer
+Anu Bold,anu01@example.com,25,Mongolia,user
+Temuulen Gan,temuulen02@example.org,31,Mongolia,admin
+Nomin Tsog,nomin03@example.net,42,Japan,editor
+Ariun Bat,ariun04@example.com,29,South Korea,user
+Dulguun Erdene,dulguun05@example.org,37,Germany,viewer
+Khulan Munkh,khulan06@example.net,23,Mongolia,user
+Enkh Saikhan,enkh07@example.com,45,Canada,admin
+Solongo Ochir,solongo08@example.org,33,Mongolia,editor
+Tuvshin Baatar,tuvshin09@example.net,51,France,user
+Zaya Purev,zaya10@example.com,27,Mongolia,viewer
+Bilguun Dash,bilguun11@example.org,38,Australia,user
+Oyun Ganbat,oyun12@example.net,46,Mongolia,admin
+Munkhbat Sukh,munkhbat13@example.com,30,China,editor
+Gerel Altan,gerel14@example.org,24,Mongolia,user
+Batzorig Nyam,batzorig15@example.net,55,USA,viewer
+Undrakh Jargal,undrakh16@example.com,35,Mongolia,user
+Tsolmon Delger,tsolmon17@example.org,41,Kazakhstan,editor
+Erdem Tumur,erdem18@example.net,26,Mongolia,user
+Maral Odon,maral19@example.com,48,UK,admin
+Sukhee Bayar,sukhee20@example.org,32,Mongolia,viewer
